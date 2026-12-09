@@ -52,10 +52,16 @@ func main() {
 		}
 	}
 	if len(os.Args) < 2 {
-		fmt.Println("Browser VPN helper " + version)
-		fmt.Println("The browser extension starts this program by itself.")
-		fmt.Println("  browser-vpn-host install    register it with Chrome, Edge and Brave")
-		fmt.Println("  browser-vpn-host uninstall  remove it")
+		// Double-clicked (the setup .exe from the release): install, and keep
+		// the window open so the result can be read.
+		fmt.Println("Browser VPN helper " + version + " setup")
+		fmt.Println()
+		if err := install(); err != nil {
+			fmt.Println("Error:", err)
+		}
+		fmt.Println()
+		fmt.Println("Press Enter to close this window.")
+		fmt.Scanln()
 		return
 	}
 

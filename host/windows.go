@@ -101,7 +101,8 @@ func install() error {
 	fmt.Println("  Registered for Chrome, Chromium, Edge and Brave (current user only, no admin rights).")
 	fmt.Println()
 	fmt.Println("Next: open chrome://extensions, turn on Developer mode, click \"Load unpacked\"")
-	fmt.Println("and choose the \"extension\" folder of this project.")
+	fmt.Println("and choose the extracted \"extension\" folder.")
+	fmt.Println("To remove the helper later, run: \"" + dst + "\" uninstall")
 	return nil
 }
 

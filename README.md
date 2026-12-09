@@ -29,13 +29,23 @@ VPN side, using the VPN's DNS servers when it provides them.
 
 ## Setup
 
-0. Download `browser-vpn-<version>.zip` from the repository's **Releases**
-   page and extract it, or build it yourself (see Building). Every push also
-   produces the same package under the **Actions** tab.
-1. Double-click **`install.cmd`**. It registers the helper for Chrome,
-   Chromium, Edge and Brave (Opera and Vivaldi read Chrome's entry).
-2. Open `chrome://extensions`, turn on **Developer mode**, click
-   **Load unpacked** and choose the **`extension`** folder.
+Download from the repository's **Releases** page (every push also builds the
+same files under the **Actions** tab):
+
+| File | What it is |
+|---|---|
+| `BrowserVPN-Helper-Setup-<version>.exe` | The helper. Double-click to install it. |
+| `browser-vpn-extension-<version>.zip` | The Chrome extension. |
+| `browser-vpn-<version>.zip` | Both, plus `install.cmd` and `uninstall.cmd`. |
+
+1. Run **`BrowserVPN-Helper-Setup-<version>.exe`** (or `install.cmd` from the
+   full zip). It installs the helper for your Windows user, without admin
+   rights, and registers it for Chrome, Chromium, Edge and Brave (Opera and
+   Vivaldi read Chrome's entry). The helper isn't code-signed, so Windows
+   SmartScreen may warn about it: click **More info**, then **Run anyway**.
+2. Extract the extension zip, open `chrome://extensions`, turn on
+   **Developer mode**, click **Load unpacked**, and choose the extracted
+   folder (the one containing `manifest.json`).
 3. Click the extension icon, then **+ Import config**, and pick a WireGuard
    `.conf` or OpenVPN `.ovpn` file. Click **Connect**.
 

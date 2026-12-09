@@ -15,9 +15,9 @@ jobs:
     # The helper is Windows-only, so it is built and tested on Windows.
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: host/go.mod
           cache-dependency-path: host/go.sum
@@ -47,27 +47,32 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $name = "browser-vpn-$env:VERSION"
-          $pkg = "package/$name"
-          New-Item -ItemType Directory -Force "$pkg/dist" | Out-Null
-          Copy-Item -Recurse extension "$pkg/extension"
-          Copy-Item dist/browser-vpn-host.exe "$pkg/dist/"
-          Copy-Item install.cmd, uninstall.cmd, README.md $pkg
-          Compress-Archive -Path $pkg -DestinationPath "package/$name.zip"
-          "PACKAGE=package/$name.zip" >> $env:GITHUB_ENV
-          "PACKAGE_DIR=$pkg" >> $env:GITHUB_ENV
+          $v = $env:VERSION
+          $out = New-Item -ItemType Directory -Force release
 
-      - uses: actions/upload-artifact@v4
+          # 1. Helper setup: double-click to install for Chrome, Edge and Brave.
+          Copy-Item dist/browser-vpn-host.exe "$out/BrowserVPN-Helper-Setup-$v.exe"
+
+          # 2. The extension alone, for chrome://extensions > Load unpacked.
+          $ext = "staging/browser-vpn-extension-$v"
+          New-Item -ItemType Directory -Force $ext | Out-Null
+          Copy-Item -Recurse extension/* $ext
+          Compress-Archive -Path $ext -DestinationPath "$out/browser-vpn-extension-$v.zip"
+
+          # 3. Everything together: extension, helper, install/uninstall scripts.
+          $full = "staging/browser-vpn-$v"
+          New-Item -ItemType Directory -Force "$full/dist" | Out-Null
+          Copy-Item -Recurse extension "$full/extension"
+          Copy-Item dist/browser-vpn-host.exe "$full/dist/"
+          Copy-Item install.cmd, uninstall.cmd, README.md $full
+          Compress-Archive -Path $full -DestinationPath "$out/browser-vpn-$v.zip"
+
+          Get-ChildItem $out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v6
         with:
           name: browser-vpn-${{ env.VERSION }}
-          path: ${{ env.PACKAGE_DIR }}
-
-      - name: Upload the release package
-        if: github.ref_type == 'tag'
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-zip
-          path: ${{ env.PACKAGE }}
+          path: release/*
 
   release:
     if: github.ref_type == 'tag'
@@ -76,13 +81,21 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
-          name: release-zip
+          path: release
+          merge-multiple: true
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" browser-vpn-*.zip \
-            --repo "$GITHUB_REPOSITORY" --title "Browser VPN $GITHUB_REF_NAME" \
-            --notes "Download the zip, extract it, run install.cmd, then load the extension folder in chrome://extensions (Developer mode, Load unpacked)."
+          cat > notes.md <<'EOF'
+          **Install**
+          1. Run `BrowserVPN-Helper-Setup-*.exe`. It installs the helper for Chrome, Edge and Brave for your Windows user, with no admin rights needed. Windows may warn that the app is unrecognized because it isn't code-signed: click **More info**, then **Run anyway**.
+          2. Extract `browser-vpn-extension-*.zip`, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the extracted folder.
+          3. Click the extension icon, then **+ Import config**, and choose a WireGuard `.conf` or OpenVPN `.ovpn` file. OpenVPN profiles need Docker Desktop.
+
+          `browser-vpn-*.zip` has everything in one download, including `install.cmd` and `uninstall.cmd`.
+          EOF
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --repo "$GITHUB_REPOSITORY" --title "Browser VPN $GITHUB_REF_NAME" --notes-file notes.md
