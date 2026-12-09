@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Browser VPN",
+  "version": "0.1.0",
+  "description": "Send only this browser profile's traffic through WireGuard or OpenVPN. The rest of your PC keeps its normal connection.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAspdL7h3HDx6kgac9eWR4u87T5SxhDXzmlyQZCPrGMxNvWy7qAYT10uu0G2XB6qF7w3Xkw/tT3RZb8Q3TjBpgG2XbYTBkQlqImsnQYWT7CH22PhrapUiCC6UInOZQ6nOFGs/ERPwWlcJUcxXak9Vqj0FBpmpxt8lEzrIO7A7ys/J4XZAjqqgda9qvUiLF6XjQh2N5UPBilXhQyYzjexaMPF3gtE6qD0ntQom5PnPLbMp2qdxkwXUjS4CigRmAjNZHtB08YmbSLYx6mPak82XgAPrn5WIDaLHl2qpyheOE2hubaB3YFJrMUYU2kKkTJUrF/YKQjIHPXSo/VwfMDq29jQIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["proxy", "nativeMessaging", "storage", "privacy"],
+  "host_permissions": ["https://1.1.1.1/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Browser VPN",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

@@ -1,0 +1,4 @@
+dist/
+host/docker/socksd-*
+*.ovpn
+*.conf

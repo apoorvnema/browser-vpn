@@ -1,0 +1,88 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # The helper is Windows-only, so it is built and tested on Windows.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: host/go.mod
+          cache-dependency-path: host/go.sum
+
+      - name: Build helper
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Test
+        shell: pwsh
+        working-directory: host
+        run: |
+          go vet .
+          go test -count=1 -v .
+
+      - name: Check extension
+        shell: pwsh
+        run: |
+          node --check extension/background.js
+          node --check extension/popup.js
+          $m = Get-Content extension/manifest.json -Raw | ConvertFrom-Json
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and "v$($m.version)" -ne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME doesn't match manifest version $($m.version)"
+          }
+          "VERSION=$($m.version)" >> $env:GITHUB_ENV
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "browser-vpn-$env:VERSION"
+          $pkg = "package/$name"
+          New-Item -ItemType Directory -Force "$pkg/dist" | Out-Null
+          Copy-Item -Recurse extension "$pkg/extension"
+          Copy-Item dist/browser-vpn-host.exe "$pkg/dist/"
+          Copy-Item install.cmd, uninstall.cmd, README.md $pkg
+          Compress-Archive -Path $pkg -DestinationPath "package/$name.zip"
+          "PACKAGE=package/$name.zip" >> $env:GITHUB_ENV
+          "PACKAGE_DIR=$pkg" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-vpn-${{ env.VERSION }}
+          path: ${{ env.PACKAGE_DIR }}
+
+      - name: Upload the release package
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-zip
+          path: ${{ env.PACKAGE }}
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-zip
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" browser-vpn-*.zip \
+            --repo "$GITHUB_REPOSITORY" --title "Browser VPN $GITHUB_REF_NAME" \
+            --notes "Download the zip, extract it, run install.cmd, then load the extension folder in chrome://extensions (Developer mode, Load unpacked)."

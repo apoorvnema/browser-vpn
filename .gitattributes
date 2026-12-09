@@ -1,0 +1,2 @@
+*.sh text eol=lf
+host/docker/Dockerfile text eol=lf

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Browser VPN</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Browser VPN</h1>
+    <span id="pill" class="pill">Off</span>
+  </header>
+
+  <section id="status" class="card">
+    <div id="statusTitle" class="status-title">Not connected</div>
+    <div id="statusDetail" class="status-detail">Only this browser profile uses the VPN. The rest of your PC is unaffected.</div>
+    <div id="statusIp" class="status-ip" hidden></div>
+    <div class="row" id="statusActions" hidden>
+      <button id="reconnectBtn" class="secondary" hidden>Reconnect</button>
+      <button id="disconnectBtn" class="danger">Disconnect</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Profiles</h2>
+      <button id="importBtn" class="link">+ Import config</button>
+      <input id="fileInput" type="file" accept=".conf,.ovpn,.txt" hidden>
+    </div>
+    <ul id="profiles"></ul>
+    <p id="empty" class="muted" hidden>Import a WireGuard <code>.conf</code> or OpenVPN <code>.ovpn</code> file to get started.</p>
+  </section>
+
+  <section id="credsForm" class="card" hidden>
+    <div class="status-title" id="credsTitle">Sign-in details</div>
+    <p class="muted">This OpenVPN profile asks for a username and password.</p>
+    <label>Username <input id="credUser" autocomplete="off"></label>
+    <label>Password <input id="credPass" type="password" autocomplete="off"></label>
+    <div class="row">
+      <button id="credsCancel" class="secondary">Cancel</button>
+      <button id="credsSave">Save</button>
+    </div>
+  </section>
+
+  <p id="toast" class="toast" hidden></p>
+  <script src="popup.js"></script>
+</body>
+</html>
