@@ -95,3 +95,7 @@ configs, keys or passwords.
 Remove the extension from `chrome://extensions`, then run **`uninstall.cmd`**.
 It removes the registry entries, the helper folder, and the Docker image and
 containers.
+
+## License
+
+[MIT](LICENSE)
